@@ -249,7 +249,11 @@ class CosBucket:
         :return:json数据串
         """
         real_file_name = str(int(time.time()*1000))
-        urllib.request.urlretrieve(url, real_file_name)
+        r = requests.get(url, stream=True)
+        with open(real_file_name, 'wb') as f:
+            for chunk in r.iter_content(chunk_size=1024):
+                if chunk:
+                    f.write(chunk)
         data = self.upload_file(real_file_name, file_name, dir_name)
         os.remove(real_file_name)
         return data
